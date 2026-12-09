@@ -31,7 +31,6 @@
 #
 ############################################################################
 
-<<<<<<<< HEAD:src/drivers/imu/st/lsm6dsv/CMakeLists.txt
 px4_add_module(
 	MODULE drivers__imu__st__lsm6dsv
 	MAIN lsm6dsv
@@ -46,23 +45,3 @@ px4_add_module(
 		drivers_gyroscope
 		px4_work_queue
 	)
-========
-add_library(drivers_board
-	can.c
-	i2c.cpp
-	init.c
-	led.c
-	spi.cpp
-	timer_config.cpp
-	usb.c
-)
-
-target_link_libraries(drivers_board
-	PRIVATE
-		arch_spi
-		drivers__led # drv_led_start
-		nuttx_arch # sdio
-		nuttx_drivers # sdio
-		px4_layer
-)
->>>>>>>> PX4/release/1.18:boards/saam/saampixv1_1/src/CMakeLists.txt

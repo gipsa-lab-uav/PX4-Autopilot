@@ -1,10 +1,6 @@
 /****************************************************************************
  *
-<<<<<<<< HEAD:src/drivers/imu/st/lsm6dsv/lsm6dsv_main.cpp
  *   Copyright (c) 2024-2026 PX4 Development Team. All rights reserved.
-========
- *   Copyright (c) 2025-2026 ModalAI, Inc. All rights reserved.
->>>>>>>> PX4/release/1.18:boards/modalai/voxl2/src/boardctl.c
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -35,7 +31,6 @@
  *
  ****************************************************************************/
 
-<<<<<<<< HEAD:src/drivers/imu/st/lsm6dsv/lsm6dsv_main.cpp
 #include "LSM6DSV.hpp"
 
 #include <px4_platform_common/getopt.h>
@@ -96,18 +91,4 @@ extern "C" int lsm6dsv_main(int argc, char *argv[])
 
 	ThisDriver::print_usage();
 	return -1;
-========
-#include <unistd.h>
-#include <stdint.h>
-#include <stdlib.h>
-
-#include "fc_sensor.h"
-
-int boardctl(unsigned int cmd, uintptr_t arg)
-{
-	fc_sensor_kill_slpi();
-	sleep(2);
-	exit(-1);
-	return 0;
->>>>>>>> PX4/release/1.18:boards/modalai/voxl2/src/boardctl.c
 }
