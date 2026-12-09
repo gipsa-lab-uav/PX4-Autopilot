@@ -139,8 +139,8 @@ jobs:
   # ===========================================================================
   # Build one representative target per chip family to warm the ccache.
   # Matrix jobs fall back to these caches via restore-keys when no
-  # group-specific cache exists yet. If any seeder fails, the build matrix
-  # does not start, catching common build errors early.
+  # group-specific cache exists yet. Seeder failures remain visible, but do not
+  # prevent the build matrix from validating other boards with cold caches.
   # ===========================================================================
 
   seed:
@@ -175,7 +175,7 @@ jobs:
       - name: Build seed target
         run: make ${{ matrix.target }}
       - uses: ./.github/actions/save-ccache
-        if: always()
+        if: always() && steps.ccache.outcome == 'success'
         with:
           cache-primary-key: ${{ steps.ccache.outputs.cache-primary-key }}
 
@@ -188,7 +188,7 @@ jobs:
     needs: [group_targets, seed]
     if: >-
       ${{ !cancelled() && needs.group_targets.result == 'success' &&
-          needs.seed.result == 'success' && needs.group_targets.outputs.matrix != '' }}
+          needs.group_targets.outputs.matrix != '' }}
     strategy:
       matrix: ${{ fromJson(needs.group_targets.outputs.matrix) }}
       fail-fast: false
