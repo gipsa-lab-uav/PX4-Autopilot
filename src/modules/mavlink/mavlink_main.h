@@ -235,7 +235,7 @@ public:
 			return "Low Bandwidth";
 
 		case MAVLINK_MODE_UAVIONIX:
-			return "uAvionix";
+			return "ADS-B/Traffic (uAvionix)";
 
 		case MAVLINK_MODE_DISTANCE_SENSOR:
 			return "DistanceSensor";
@@ -442,9 +442,35 @@ public:
 
 	struct sockaddr_in 	&get_client_source_address() { return _src_addr; }
 
-	void			set_client_source_initialized() { _src_addr_initialized = true; }
+	/**
+	 * Latch onto a client address that we discovered from an incoming packet.
+	 * Also counts as having just heard from it, see client_source_can_be_replaced().
+	 */
+	void			set_client_source_initialized()
+	{
+		_src_addr_initialized = true;
+		_src_addr_discovered = true;
+		mark_client_source_seen();
+	}
 
 	bool			get_client_source_initialized() { return _src_addr_initialized; }
+
+	void			mark_client_source_seen() { _time_last_client_source_packet = hrt_absolute_time(); }
+
+	/**
+	 * Whether another source is allowed to take over as our client.
+	 *
+	 * This is the case if we discovered the current client ourselves (rather than
+	 * having it configured using -t or -c), and it has stopped talking to us. That
+	 * way a client which reconnects from a different source port - which happens
+	 * whenever it is restarted - can take over, instead of us sending into the void
+	 * until the next reboot.
+	 */
+	bool			client_source_can_be_replaced() const
+	{
+		return _src_addr_discovered
+		       && hrt_elapsed_time(&_time_last_client_source_packet) > CLIENT_SOURCE_TIMEOUT;
+	}
 #endif
 
 	uint64_t		get_start_time() { return _mavlink_start_time; }
@@ -508,9 +534,10 @@ public:
 
 	bool radio_status_critical() const { return _radio_status_critical; }
 
-	bool accept_unsigned(uint32_t message_id) { return _sign_control.accept_unsigned(message_id); }
+	bool accept_unsigned(uint32_t message_id) { return _sign_control.accept_unsigned(message_id, _mode == MAVLINK_MODE_UAVIONIX); }
+	bool is_signing_active() const { return _sign_control.is_signing_active(); }
 	void set_signing_key_dirty() { _signing_key_dirty.store(true); }
-	void check_signing_key_dirty() { if (_signing_key_dirty.load()) { _signing_key_dirty.store(false); _sign_control.reload_key(); } }
+	void check_signing_key_dirty();
 
 
 private:
@@ -627,7 +654,11 @@ private:
 	sockaddr_in		_src_addr {};
 	sockaddr_in		_bcast_addr {};
 
+	static constexpr hrt_abstime CLIENT_SOURCE_TIMEOUT{3_s};
+	hrt_abstime		_time_last_client_source_packet{0};
+
 	bool			_src_addr_initialized{false};
+	bool			_src_addr_discovered{false};
 	bool			_broadcast_address_found{false};
 	bool			_broadcast_address_not_found_warned{false};
 	bool			_broadcast_failed_warned{false};

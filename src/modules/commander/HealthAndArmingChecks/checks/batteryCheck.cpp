@@ -131,8 +131,11 @@ void BatteryChecks::checkAndReport(const Context &context, Report &reporter)
 				mavlink_log_critical(reporter.mavlink_log_pub(), "Battery %i disconnected\t", index + 1);
 			}
 
-			// trigger a battery failsafe action if a battery disconnects in flight
-			worst_warning = battery_status_s::WARNING_CRITICAL;
+			// trigger a battery failsafe action if a battery disconnects in flight, without hiding a
+			// worse warning from another battery
+			if (worst_warning < battery_status_s::WARNING_CRITICAL) {
+				worst_warning = battery_status_s::WARNING_CRITICAL;
+			}
 		}
 
 		if (battery.connected) {
@@ -314,12 +317,12 @@ void BatteryChecks::rtlEstimateCheck(const Context &context, Report &reporter, f
 			&& rtl_time_estimate.safe_time_estimate * hysteresis_factor >= worst_battery_time_s;
 
 
-	// Only report if the failsafe action is enabled, otherwise the condition has no effect
-	if (reporter.failsafeFlags().battery_low_remaining_time && _param_com_fltt_low_act.get() > 0) {
+	// Every COM_LOW_BAT_ACT option at least warns on low remaining flight time (distance-aware return options return)
+	if (reporter.failsafeFlags().battery_low_remaining_time) {
 		/* EVENT
 		 * @description
 		 * <profile name="dev">
-		 * This check can be configured via <param>COM_FLTT_LOW_ACT</param> parameter.
+		 * The action (warning or distance-aware return) can be configured via <param>COM_LOW_BAT_ACT</param> parameter.
 		 * </profile>
 		 */
 		reporter.armingCheckFailure(NavModes::All, health_component_t::battery, events::ID("check_battery_rem_flight_time_low"),
