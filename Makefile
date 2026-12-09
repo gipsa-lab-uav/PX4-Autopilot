@@ -259,7 +259,7 @@ modalai_voxl2_deb: modalai_voxl2_slpi
 
 all_config_targets: $(ALL_CONFIG_TARGETS)
 all_default_targets: $(CONFIG_TARGETS_DEFAULT)
-all_tirrex_targets: px4_fmu-v5 px4_fmu-v6x px4_fmu-v6c holybro_durandal-v1 holybro_kakuteh7 holybro_kakuteh7mini holybro_kakuteh7v2
+all_tirrex_targets: px4_fmu-v5 px4_fmu-v6x px4_fmu-v6c holybro_durandal-v1 holybro_kakuteh7 holybro_kakuteh7mini holybro_kakuteh7v2 micoair_h743 micoair_h743-aio micoair_h743-v2 micoair_h743-lite
 
 # DEB package targets: builds _default config, then runs cpack.
 # Multi-processor boards (e.g. VOXL2) chain companion builds automatically
