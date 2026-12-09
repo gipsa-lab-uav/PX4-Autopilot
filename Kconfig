@@ -115,6 +115,13 @@ menu "Toolchain"
         help
             flag to exclude metadata to reduce flash
 
+    config BOARD_EMBED_ACTUATORS_METADATA
+        bool "Embed actuator metadata"
+        help
+            Include actuator metadata in ROMFS even when constrained flash or
+            external metadata is enabled. This lets QGroundControl configure
+            actuators without downloading metadata from a firmware server.
+
     config BOARD_LINKER_PREFIX
         string "linker prefix"
         help
